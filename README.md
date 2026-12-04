@@ -135,6 +135,40 @@ Full create, read, update and delete on the `Book` table using **Spring Data JPA
 
 ---
 
+## Web service API (Sprint 4)
+
+A REST API exposes the `Book` data as JSON, following the class example's path standard `/api/{Service}/v1/{resource}`. Swagger documents it, GraphQL offers the same data by query, and one copy of the get-all is secured with OAuth (Google JWT).
+
+| Method | URL | Response codes |
+|---|---|---|
+| GET | `/api/BookService/v1/books` | 200 list, 204 when empty |
+| GET | `/api/BookService/v1/books/{id}` | 200 book, 404 unknown id |
+| POST | `/api/BookService/v1/books` | 201 created (Location header), **400 with field messages when values are invalid** |
+| PUT | `/api/BookService/v1/books/{id}` | 200 updated, 400 invalid, 404 unknown id |
+| DELETE | `/api/BookService/v1/books/{id}` | 204 deleted, 404 unknown id |
+| GET | `/apisecure/BookService/v1/books` | 200 list with a valid Google JWT in `Authorization: Bearer`, **401 without one**, 403 if the email is not allowed |
+
+A post with bad values answers `400` and a body naming each field, for example `{"bookName":"Title is required.","price":"Price cannot be negative."}`. The service defaults `createdDateTime` for the caller and ignores any `id` on a post.
+
+| Class | Purpose |
+|---|---|
+| `ca.hccis.bookstore.rest.BookService` | The REST service; validates with the entity constraints and returns standard codes |
+| `ca.hccis.bookstore.rest.BookServiceSecure` | Get-all under `/apisecure`, locked by `SecurityConfig` and `SecurityHelper` (JWT + email check) |
+| `ca.hccis.bookstore.graphql.BookGraphQLController` | GraphQL queries `books`, `bookById`, `findByTitleOrAuthor`; mutations `createBook`, `updateBook`, `deleteBook` |
+| `ca.hccis.bookstore.graphql.BookInput` | GraphQL input type, mirrors `resources/graphql/book.graphqls` |
+
+**Swagger** - `http://localhost:8080/swagger-ui/index.html` (spec at `/v3/api-docs`). The Authorize button takes a Google JWT for the secured service.
+
+**GraphiQL** - `http://localhost:8080/graphiql?path=/graphql`. Try `{ books { id bookName author price } }`.
+
+**Client** - `Project/clients_that_use_web_services/console_application_client_which_calls_rest` is a console application that calls the service: view (GET), add (POST), update (PUT), delete (DELETE). Run the web application first. An add with bad values prints the 400 and the field messages from the service.
+
+**Unit tests** - four in `src/test/java`: `rest.BookServiceTest` (valid post returns 201 with id and a stamped `createdDateTime`; invalid post returns 400 with field messages and saves nothing - repository mocked with Mockito, real validator) and `bo.BookBOTest` (the vintage premium calculation, pre-1950 and modern). Run with `mvn test`.
+
+**OAuth** - `SecurityConfig` makes everything under `/apisecure/**` require a JWT verified against Google's JWKS; `SecurityHelper` then checks the `email` claim. Postman: get a Google ID token, send it as `Authorization: Bearer <token>` to `/apisecure/BookService/v1/books`. No token gives 401.
+
+---
+
 ## Repository structure
 
 ```
@@ -144,7 +178,8 @@ Assignments/
   cis2232_a3_pitre_kay/          Assignment 3 - two threads, console and JOptionPane
 Project/
   Documentation/                 Project topic document from the BA
-  bookstore_management_app/      Spring Boot MVC web application
+  bookstore_management_app/      Spring Boot MVC web application + REST / GraphQL API
+  clients_that_use_web_services/ Console client that calls the REST API (Sprint 4)
 ```
 
 ---
@@ -203,4 +238,4 @@ Spring Boot MVC with Thymeleaf, running on MySQL.
 
 ## Technology
 
-Java 25 · Spring Boot · Spring Data JPA · Spring Validation · Thymeleaf · MySQL · Maven · JUnit Jupiter 6.1.3 · Gson (Assignment 1)
+Java 25 · Spring Boot · Spring Data JPA · Spring Validation · Spring Web (REST) · springdoc OpenAPI (Swagger) · Spring for GraphQL · Spring Security OAuth2 resource server · JUnit 5 + Mockito · Thymeleaf · MySQL · Maven · JUnit Jupiter 6.1.3 · Gson (Assignment 1)
