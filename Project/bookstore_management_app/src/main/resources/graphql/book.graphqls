@@ -1,0 +1,41 @@
+# GraphQL schema for Book - Sprint 4.
+# Spring for GraphQL picks this up from resources/graphql at startup and
+# maps each Query / Mutation field to a method in BookGraphQLController.
+# price is a Float here because GraphQL has no decimal type; the entity holds
+# a BigDecimal and the controller converts.
+
+type Book {
+  id: Int
+  createdDateTime: String
+  bookName: String
+  author: String
+  genre: String
+  price: Float
+  dateReleased: String
+  amountSold: Int
+  inventoryAmount: Int
+  dateSold: String
+}
+
+input BookInput {
+  bookName: String!
+  author: String!
+  genre: String!
+  price: Float!
+  dateReleased: String!
+  amountSold: Int
+  inventoryAmount: Int
+  dateSold: String
+}
+
+type Query {
+  books: [Book!]!
+  bookById(id: Int!): Book
+  findByTitleOrAuthor(text: String!): [Book!]!
+}
+
+type Mutation {
+  createBook(input: BookInput!): Book!
+  updateBook(id: Int!, input: BookInput!): Book!
+  deleteBook(id: Int!): Boolean!
+}
