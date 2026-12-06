@@ -37,6 +37,9 @@ public class BookLookupBO {
     /** How many results to ask for - enough to choose from, small enough to read. */
     public static final int RESULT_LIMIT = 10;
 
+    /** Connection attempts before giving up - Open Library is busy on weekends. */
+    public static final int MAX_ATTEMPTS = 3;
+
     /** Fields requested - keeps the response small and the parsing explicit. */
     private static final String FIELDS = "key,title,author_name,first_publish_year,publisher,isbn,subject,"
             + "language,edition_count,number_of_pages_median,cover_i";
@@ -65,7 +68,16 @@ public class BookLookupBO {
         }
 
         String url = buildUrl(lookup.getSearchText());
-        String json = CisUtilityNetwork.connectToApi(url);
+
+        //Open Library drops new connections when it is busy and answers at
+        //once on the next try; a few attempts turn most stalls into a result
+        String json = null;
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS && json == null; attempt++) {
+            if (attempt > 1) {
+                LOGGER.warn("Book lookup: attempt {} of {}", attempt, MAX_ATTEMPTS);
+            }
+            json = CisUtilityNetwork.connectToApi(url);
+        }
 
         //The utility returns null on any connection problem
         if (json == null) {

@@ -40,6 +40,10 @@ public class CisUtilityNetwork {
             //KP 2026-12-06 A4 - identify the application to the API
             conn.setRequestProperty("User-Agent", "cis2232-bookstore-management-app (Holland College student project)");
             conn.setRequestProperty("Accept", "application/json");
+            //KP 2026-12-06 A4 - bounded waits so a stalled API fails fast
+            //enough for the caller to retry instead of hanging the page
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(20000);
             conn.connect();
 
             //Getting the response code
