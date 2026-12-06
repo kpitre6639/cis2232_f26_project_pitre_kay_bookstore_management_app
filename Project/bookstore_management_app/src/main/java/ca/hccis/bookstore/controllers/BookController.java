@@ -120,15 +120,35 @@ public class BookController {
      * createdDateTime is set here rather than typed by the user, and the form
      * carries it as a hidden field so it survives the POST.
      *
-     * @param model the model for the view
+     * @param model        the model for the view
+     * @param bookName     optional title to pre-fill (from Book Lookup)
+     * @param author       optional author to pre-fill (from Book Lookup)
+     * @param dateReleased optional year to pre-fill (from Book Lookup)
      * @return the add/edit view
      * @author KP
      * @since 2026-11-18
+     * @modifiedby KP 2026-12-06 A4 - optional request parameters so the
+     *             Book Lookup page can hand a result straight to this form.
      */
     @RequestMapping("/add")
-    public String add(Model model) {
+    public String add(Model model,
+                      @RequestParam(name = "bookName", required = false) String bookName,
+                      @RequestParam(name = "author", required = false) String author,
+                      @RequestParam(name = "dateReleased", required = false) String dateReleased) {
         Book book = new Book();
         book.setCreatedDateTime(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+        //Pre-fill what the lookup knows; the user still supplies genre, price and counts
+        if (bookName != null) {
+            book.setBookName(bookName);
+        }
+        if (author != null) {
+            book.setAuthor(author);
+        }
+        if (dateReleased != null) {
+            book.setDateReleased(dateReleased);
+        }
+
         model.addAttribute(ATTRIBUTE_BOOK, book);
         return VIEW_ADD;
     }

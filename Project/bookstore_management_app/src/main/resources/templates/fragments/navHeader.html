@@ -21,6 +21,8 @@
             <div class="navbar-end">
                 <!-- KP 2026-11-18 #6 Sprint 3 - Books CRUD -->
                 <a th:href="@{/book}" href="/book" class="accent navbar-item" th:text="#{label.books}">Books</a>
+            <!-- KP 2026-12-06 A4 - external API: Open Library book lookup -->
+            <a th:href="@{/booklookup}" href="/booklookup" class="accent navbar-item" th:text="#{label.book.lookup}">Book Lookup</a>
                 <div class="navbar-item has-dropdown is-hoverable">
                     <a th:href="@{/report}" href="/report" class="accent navbar-link" th:text="#{label.reports}">Reports</a>
                     <div class="accent-background navbar-dropdown">

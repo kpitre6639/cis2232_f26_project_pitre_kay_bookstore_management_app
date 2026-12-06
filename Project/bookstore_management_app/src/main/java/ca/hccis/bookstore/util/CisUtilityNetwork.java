@@ -25,6 +25,9 @@ public class CisUtilityNetwork {
      * @return
      * @since 20241104
      * @author BJM
+     * @modifiedby KP 2026-12-06 A4 - send a User-Agent header. Open Library
+     *             refuses requests without one, and asks that it identify
+     *             the application.
      */
     public static String connectToApi(String urlString) {
         try {
@@ -34,6 +37,9 @@ public class CisUtilityNetwork {
 
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
+            //KP 2026-12-06 A4 - identify the application to the API
+            conn.setRequestProperty("User-Agent", "cis2232-bookstore-management-app (Holland College student project)");
+            conn.setRequestProperty("Accept", "application/json");
             conn.connect();
 
             //Getting the response code
@@ -43,7 +49,9 @@ public class CisUtilityNetwork {
                 throw new RuntimeException("HttpResponseCode: " + responsecode);
             } else {
                 String inline = "";
-                Scanner scanner = new Scanner(url.openStream());
+                //KP 2026-12-06 A4 - read from the connection already opened (with
+                //its headers) rather than opening a second, header-less stream
+                Scanner scanner = new Scanner(conn.getInputStream(), "UTF-8");
 
                 //Write all the JSON data into a string using a scanner
                 while (scanner.hasNext()) {

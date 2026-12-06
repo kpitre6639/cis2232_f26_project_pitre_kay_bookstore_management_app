@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- KP 2026-12-06 A4 - Book Lookup: search the Open Library API and show what it knows about a title. -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: headerFragment">
+    <title id="pageTitle">Book Lookup</title>
+</head>
+<body>
+<style scoped="scoped">
+    .lookup-form input[type=text] { width: 28em; max-width: 90%; }
+    .message-error { color: #c62828; font-weight: bold; }
+    .lookup-table { width: 100%; }
+    .lookup-table th, .lookup-table td { padding: 8px 12px !important; text-align: left !important; vertical-align: top; }
+    .lookup-table td.cover { width: 90px; text-align: center !important; }
+    .lookup-table td.cover img { max-width: 80px; }
+    .lookup-table td.actions { white-space: nowrap; text-align: center !important; }
+    .lookup-table .detail { font-size: 0.9em; color: #555; }
+    .lookup-table .detail strong { color: #333; }
+</style>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+
+<div class="container has-text-centered">
+    <h2 class="title is-2" th:text="#{label.book.lookup}">Book Lookup</h2>
+    <p th:text="#{label.book.lookup.blurb}">Search Open Library by title, author or ISBN.</p>
+    <br/>
+
+    <!-- ===================== Search form ===================== -->
+    <!-- POSTs to /booklookup/submit, same shape as the class example (input / output on one entity) -->
+    <form th:action="@{/booklookup/submit}" th:object="${bookLookup}" method="post" class="lookup-form">
+        <input type="text" th:field="*{searchText}" th:placeholder="#{label.book.lookup.placeholder}"/>
+        <button type="submit" class="accent accent-background button"
+                th:text="#{label.search}">Search</button>
+    </form>
+    <br/>
+
+    <!-- Error from the business object, as a message key -->
+    <p class="message-error"
+       th:if="${not #strings.isEmpty(bookLookup.errorKey)}"
+       th:text="#{${bookLookup.errorKey}}">Error</p>
+
+    <!-- ===================== Results ===================== -->
+    <div th:if="${not #lists.isEmpty(bookLookup.results)}">
+        <p th:text="#{label.book.lookup.found(${bookLookup.numFound}, ${#lists.size(bookLookup.results)})}">
+            Found 283, showing 10</p>
+
+        <table class="table is-striped is-hoverable lookup-table">
+            <thead>
+            <tr>
+                <th></th>
+                <th th:text="#{label.book.name}">Title</th>
+                <th th:text="#{label.author}">Author</th>
+                <th th:text="#{label.year.released}">Year released</th>
+                <th th:text="#{label.details}">Details</th>
+                <th th:text="#{label.actions}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- One row per result; the nested arrays from the JSON show as comma lists -->
+            <tr th:each="current : ${bookLookup.results}">
+                <td class="cover">
+                    <img th:if="${current.coverUrl != null}" th:src="${current.coverUrl}" alt="cover"/>
+                </td>
+                <td>
+                    <strong th:text="${current.title}">Title</strong><br/>
+                    <a class="detail" th:href="'https://openlibrary.org' + ${current.key}" target="_blank"
+                       th:text="#{label.book.lookup.open.library}">Open Library</a>
+                </td>
+                <td th:text="${current.authorsDisplay}">Author</td>
+                <td th:text="${current.firstPublishYear}">1965</td>
+                <td class="detail">
+                    <span th:if="${not #lists.isEmpty(current.publishers)}">
+                        <strong th:text="#{label.publishers}">Publishers</strong>:
+                        <span th:text="${#strings.listJoin(current.publishers, ', ')}"></span><br/>
+                    </span>
+                    <span th:if="${not #lists.isEmpty(current.isbns)}">
+                        <strong>ISBN</strong>: <span th:text="${current.firstIsbn}"></span><br/>
+                    </span>
+                    <span th:if="${current.editionCount != null}">
+                        <strong th:text="#{label.editions}">Editions</strong>: <span th:text="${current.editionCount}"></span>
+                    </span>
+                    <span th:if="${current.pagesMedian != null}">
+                        &middot; <strong th:text="#{label.pages}">Pages</strong>: <span th:text="${current.pagesMedian}"></span>
+                    </span>
+                    <span th:if="${not #lists.isEmpty(current.languages)}">
+                        &middot; <strong th:text="#{label.languages}">Languages</strong>:
+                        <span th:text="${#strings.listJoin(current.languages, ', ')}"></span>
+                    </span>
+                    <br/>
+                    <span th:if="${not #lists.isEmpty(current.subjects)}">
+                        <strong th:text="#{label.subjects}">Subjects</strong>:
+                        <span th:text="${#strings.listJoin(current.subjects, ', ')}"></span>
+                    </span>
+                </td>
+                <td class="actions">
+                    <!-- Hands title, author and year to the existing Add Book form -->
+                    <a class="accent accent-background button"
+                       th:href="@{/book/add(bookName=${current.title}, author=${current.firstAuthor}, dateReleased=${current.firstPublishYear})}"
+                       th:text="#{label.add.to.inventory}">Add to inventory</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <br/>
+</div>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

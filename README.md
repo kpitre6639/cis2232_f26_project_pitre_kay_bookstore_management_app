@@ -169,6 +169,30 @@ A post with bad values answers `400` and a body naming each field, for example `
 
 ---
 
+## Book Lookup - external API (Assignment 4)
+
+**Book Lookup** on the main menu calls the [Open Library search API](https://openlibrary.org/dev/docs/api/search) (free, no key) and shows what it knows about a title, author or ISBN. Approved by the instructor Dec 2026.
+
+| URL | Does |
+|---|---|
+| `/booklookup` | The search form |
+| `/booklookup/submit` | Calls `https://openlibrary.org/search.json?q=…&limit=10&fields=…` and shows the results |
+| `/book/add?bookName=…&author=…&dateReleased=…` | **Add to inventory** on a result opens the existing Add Book form pre-filled with the title, first author and first publish year; the user adds genre, price and counts and saves as usual |
+
+| Class | Purpose |
+|---|---|
+| `ca.hccis.bookstore.controllers.BookLookupController` | GET shows the form, POST `/submit` calls the BO and returns the same view (class example pattern) |
+| `ca.hccis.bookstore.bo.BookLookupBO` | Builds the URL (search text URL-encoded with `URLEncoder` + `StandardCharsets.UTF_8`), calls `CisUtilityNetwork.connectToApi`, parses the JSON |
+| `ca.hccis.bookstore.entity.BookLookup` | Input (`searchText`) and output (`numFound`, `results`, `errorKey`) on one object |
+| `ca.hccis.bookstore.entity.BookLookupResult` | One book: title, authors, first publish year, publishers, ISBNs, subjects, languages, edition count, median pages, cover id |
+| `ca.hccis.bookstore.util.CisUtilityNetwork` | Class utility; modified to send a `User-Agent` (Open Library requires one) and to read from the opened connection |
+
+**The JSON is nested.** The response is an object with `numFound` and a `docs` array; each doc mixes plain values (`title`, `first_publish_year`, `edition_count`, `number_of_pages_median`, `cover_i`) with arrays (`author_name`, `publisher`, `isbn`, `subject`, `language`). `BookLookupBO.parseResults` walks the array with `org.json`, reads every field with `opt*` because Open Library omits a field it has no value for, and caps the long arrays (some titles carry hundreds of ISBNs). Every attribute is displayed on the page: cover image (built from `cover_i`), title with a link to the Open Library page, authors, year, publishers, ISBN, editions, pages, languages, subjects.
+
+Errors are message keys resolved on the page (EN/FR): empty search, no response from the API, no results.
+
+---
+
 ## Repository structure
 
 ```
@@ -178,7 +202,7 @@ Assignments/
   cis2232_a3_pitre_kay/          Assignment 3 - two threads, console and JOptionPane
 Project/
   Documentation/                 Project topic document from the BA
-  bookstore_management_app/      Spring Boot MVC web application + REST / GraphQL API
+  bookstore_management_app/      Spring Boot MVC web application + REST / GraphQL API + Book Lookup (A4)
   clients_that_use_web_services/ Console client that calls the REST API (Sprint 4)
 ```
 
