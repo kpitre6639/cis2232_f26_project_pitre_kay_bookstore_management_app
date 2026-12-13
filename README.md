@@ -218,7 +218,7 @@ The rules run in `BookController.submit` alongside the annotation constraints an
 **Old code removed** - the pirate translator starter example (`PirateController`, `Translate`, `pirate/translate.html` and its menu link) was never part of the bookstore scope and is gone. The About page now lists the project team instead of the starter's placeholder rows.
 
 ### Video demonstration ###
-[Click here to view the project demonstration](VIDEO_LINK_PLACEHOLDER)
+[Click here to view the project demonstration](https://hollandcollege-my.sharepoint.com/:v:/r/personal/kpitre6639_hollandcollege_com/_layouts/15/stream.aspx?id=%2Fpersonal%2Fkpitre6639_hollandcollege_com%2FDocuments%2FHolland%20College%20Courses%2FYear%202%2FCIS2232%20Java%2Fcis2232_s5_demo_pitre_kay.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&share=cQrvU6F7FgdCTYetA22VE5DVEgUD_0FjRFq36ztKG8zSpujFaA) (OneDrive, People in Holland College; ~11 minutes, narrated)
 
 ---
 
