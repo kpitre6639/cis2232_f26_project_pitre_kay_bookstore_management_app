@@ -10,6 +10,9 @@
     .book-form label { display: inline-block; min-width: 150px; }
     .book-form input { min-width: 240px; }
     .book-form .field-error { color: #c62828; font-size: 0.9em; margin: 0 0 10px 150px; }
+    .business-errors { display: inline-block; text-align: left; color: #c62828; border: 1px solid #c62828; padding: 8px 16px; margin-bottom: 12px; }
+    .business-errors-title { font-weight: bold; margin-bottom: 4px; }
+    .business-errors ul { list-style: disc; margin-left: 20px; }
 </style>
 <nav th:replace="fragments/navHeader :: navbar"></nav>
 
@@ -18,6 +21,15 @@
     <!-- Heading depends on whether the record already has an id -->
     <h2 class="title is-2" th:if="${book.id != null}" th:text="#{label.edit.book}">Edit Book</h2>
     <h2 class="title is-2" th:if="${book.id == null}" th:text="#{label.add.book}">Add Book</h2>
+
+    <!-- KP 2026-12-13 Sprint 5 - business rule failures from BookValidationBO, one line each -->
+    <div class="business-errors" th:if="${businessValidationErrors != null and not #lists.isEmpty(businessValidationErrors)}">
+        <p class="business-errors-title" th:text="#{label.business.rules}">Please correct the following:</p>
+        <ul>
+            <li th:each="businessValidationError : ${businessValidationErrors}"
+                th:text="${businessValidationError}">Business rule message</li>
+        </ul>
+    </div>
 
     <form th:object="${book}" th:action="@{/book/submit}" method="post" class="wbb book-form"
           style="display:inline-block;text-align:left!important">

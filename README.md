@@ -193,6 +193,33 @@ Errors are message keys resolved on the page (EN/FR): empty search, no response 
 
 ---
 
+## Project finalization (Sprint 5)
+
+Work Item 8. Everything reviewed end to end on Dec 13; the pieces below are the Sprint 5 additions.
+
+**Business validation** - rules Spring Validation cannot express, in `ca.hccis.bookstore.bo.BookValidationBO` (class example pattern: a static `validate` returning a list of messages):
+
+| Rule | Message |
+|---|---|
+| Year released cannot be later than this year | Year released cannot be in the future. |
+| A sale cannot predate the title's release | Date sold cannot be before the year the title was released. |
+| A sale cannot be dated after today | Date sold cannot be in the future. |
+
+The rules run in `BookController.submit` alongside the annotation constraints and show as a list above the form; they also run in the REST `POST` and `PUT`, which answer `400` with `businessRule1..n` in the body, so the API refuses what the form refuses.
+
+**Search by a field other than id** - delivered in Sprint 3: `BookRepository.findByBookNameContainingIgnoreCaseOrAuthorContainingIgnoreCase` behind the search box on the list page.
+
+**Unit tests** - six in total: `rest.BookServiceTest` (2, API), `bo.BookBOTest` (2, the premium calculation), `bo.BookValidationBOTest` (2, the business rules with a pinned "today"). `mvn test`.
+
+**Formatting** - list page: striped table, currency-formatted price, right-aligned numbers, Edit/Delete per row, search with Clear. Add/edit form: labelled fields, field-level validation messages, business-rule list.
+
+**Commenting standards** - `BookController` (the main business controller) carries a class Javadoc, a Javadoc on every method with `@param`, `@return`, `@author`, `@since`, `@modifiedby` where changed, and inline comments on each logical block, per the CIS Programming Standards.
+
+### Video demonstration ###
+[Click here to view the project demonstration](VIDEO_LINK_PLACEHOLDER)
+
+---
+
 ## Repository structure
 
 ```

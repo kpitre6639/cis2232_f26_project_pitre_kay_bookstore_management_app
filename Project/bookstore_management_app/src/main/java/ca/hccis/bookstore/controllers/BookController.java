@@ -1,6 +1,7 @@
 package ca.hccis.bookstore.controllers;
 
 import ca.hccis.bookstore.bo.BookBO;
+import ca.hccis.bookstore.bo.BookValidationBO;
 import ca.hccis.bookstore.jpa.entity.Book;
 import ca.hccis.bookstore.repositories.BookRepository;
 import jakarta.validation.Valid;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,6 +48,8 @@ public class BookController {
     private static final String ATTRIBUTE_MESSAGE_SUCCESS = "messageSuccessKey";
     private static final String ATTRIBUTE_MESSAGE_ERROR = "messageErrorKey";
     private static final String ATTRIBUTE_SEARCH_TEXT = "searchText";
+    //Sprint 5 - list of business rule messages shown on the form
+    private static final String ATTRIBUTE_BUSINESS_ERRORS = "businessValidationErrors";
 
     private final BookRepository bookRepository;
 
@@ -192,19 +196,30 @@ public class BookController {
      * @return redirect to the list on success, the form again on error
      * @author KP
      * @since 2026-11-18
+     * @modifiedby KP 2026-12-13 Sprint 5 - business validation (BookValidationBO)
+     *             runs alongside the annotation constraints; its messages go
+     *             to the view as a list.
      */
     @RequestMapping("/submit")
     public String submit(@Valid @ModelAttribute(ATTRIBUTE_BOOK) Book book,
                          BindingResult bindingResult,
                          Model model) {
 
-        if (bindingResult.hasErrors()) {
+        //Sprint 5 - business rules that annotations cannot express (dates
+        //compared with each other and with today)
+        ArrayList<String> businessErrors = BookValidationBO.validate(book);
+
+        if (bindingResult.hasErrors() || !businessErrors.isEmpty()) {
             //Log what failed so it can be seen in the console during marking,
             //then send the user back to the form with the messages showing.
             for (ObjectError error : bindingResult.getAllErrors()) {
                 logger.info("Validation failed: {}", error.getDefaultMessage());
             }
+            for (String error : businessErrors) {
+                logger.info("Business validation failed: {}", error);
+            }
             model.addAttribute(ATTRIBUTE_BOOK, book);
+            model.addAttribute(ATTRIBUTE_BUSINESS_ERRORS, businessErrors);
             return VIEW_ADD;
         }
 

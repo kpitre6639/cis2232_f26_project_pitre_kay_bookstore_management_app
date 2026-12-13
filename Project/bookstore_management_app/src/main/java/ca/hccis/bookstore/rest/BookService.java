@@ -1,5 +1,6 @@
 package ca.hccis.bookstore.rest;
 
+import ca.hccis.bookstore.bo.BookValidationBO;
 import ca.hccis.bookstore.jpa.entity.Book;
 import ca.hccis.bookstore.repositories.BookRepository;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
@@ -252,6 +253,13 @@ public class BookService {
         Map<String, String> errors = new TreeMap<>();
         for (ConstraintViolation<Book> violation : violations) {
             errors.put(violation.getPropertyPath().toString(), violation.getMessage());
+        }
+
+        //KP 2026-12-13 Sprint 5 - the business rules apply to the API too, so
+        //a client cannot post what the form would refuse
+        int ruleNumber = 1;
+        for (String message : BookValidationBO.validate(book)) {
+            errors.put("businessRule" + ruleNumber++, message);
         }
         return errors;
     }
