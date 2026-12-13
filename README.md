@@ -163,7 +163,7 @@ A post with bad values answers `400` and a body naming each field, for example `
 
 **Client** - `Project/clients_that_use_web_services/console_application_client_which_calls_rest` is a console application that calls the service: view (GET), add (POST), update (PUT), delete (DELETE). Run the web application first. An add with bad values prints the 400 and the field messages from the service.
 
-**Unit tests** - four in `src/test/java`: `rest.BookServiceTest` (valid post returns 201 with id and a stamped `createdDateTime`; invalid post returns 400 with field messages and saves nothing - repository mocked with Mockito, real validator) and `bo.BookBOTest` (the vintage premium calculation, pre-1950 and modern). Run with `mvn test`.
+**Unit tests** - four added in this sprint (six in total after Sprint 5) in `src/test/java`: `rest.BookServiceTest` (valid post returns 201 with id and a stamped `createdDateTime`; invalid post returns 400 with field messages and saves nothing - repository mocked with Mockito, real validator) and `bo.BookBOTest` (the vintage premium calculation, pre-1950 and modern). Run with `mvn test`.
 
 **OAuth** - `SecurityConfig` makes everything under `/apisecure/**` require a JWT verified against Google's JWKS; `SecurityHelper` then checks the `email` claim. Postman: get a Google ID token, send it as `Authorization: Bearer <token>` to `/apisecure/BookService/v1/books`. No token gives 401.
 
@@ -214,6 +214,8 @@ The rules run in `BookController.submit` alongside the annotation constraints an
 **Formatting** - list page: striped table, currency-formatted price, right-aligned numbers, Edit/Delete per row, search with Clear. Add/edit form: labelled fields, field-level validation messages, business-rule list.
 
 **Commenting standards** - `BookController` (the main business controller) carries a class Javadoc, a Javadoc on every method with `@param`, `@return`, `@author`, `@since`, `@modifiedby` where changed, and inline comments on each logical block, per the CIS Programming Standards.
+
+**Old code removed** - the pirate translator starter example (`PirateController`, `Translate`, `pirate/translate.html` and its menu link) was never part of the bookstore scope and is gone. The About page now lists the project team instead of the starter's placeholder rows.
 
 ### Video demonstration ###
 [Click here to view the project demonstration](VIDEO_LINK_PLACEHOLDER)
