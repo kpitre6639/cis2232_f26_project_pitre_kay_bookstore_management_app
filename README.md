@@ -16,7 +16,9 @@ Base colour: **Burgundy** (`#800020`)
 
 ---
 
-## Description
+## Project topic and data design (Sprint 1)
+
+### Description
 
 A web application for a small independent bookstore dealing in both new and vintage titles. It records what the store has sold and answers questions for two kinds of user.
 
@@ -28,7 +30,7 @@ Both views read the same single table.
 
 ---
 
-## What a record represents
+### What a record represents
 
 **One record is the sales of one title on one date.**
 
@@ -43,7 +45,7 @@ Two consequences:
 
 ---
 
-## Fields captured
+### Fields captured
 
 One database table, `Book`, holding the fields specified by the BA.
 
@@ -62,11 +64,11 @@ One database table, `Book`, holding the fields specified by the BA.
 
 ---
 
-## Calculations
+### Calculations
 
 Specified by the BA.
 
-### Cost
+#### Cost
 
 Implemented and unit tested in Assignment 2. Not part of Assignment 1.
 
@@ -89,7 +91,7 @@ Applying the premium to the unit price or to the line total gives the same resul
 
 > **Open with the BA:** the original topic document gave two different answers for the 50% band — pre-1970 in the description, before the 1950s in the calculation section. **Pre-1950** is used here, pending confirmation. The boundary years are constants in `BookBO` so the change is a single line if the answer differs.
 
-### Income reports
+#### Income reports
 
 Built later in the project, as reports over many records.
 
@@ -103,9 +105,7 @@ Total sales for a year is the sum of `amountSold × price × multiplier` across 
 
 ---
 
-## Report Details
-
-### Income report
+## Income report (Sprint 2)
 
 Choose a year from a drop-down of the years that have sales on record, and optionally a genre. The report returns every sales record for that year (and genre, if chosen) and shows, for the period: total income, average income per day (total ÷ 365), average income per month (total ÷ 12), and the average income per year across all years on record (sum of all years ÷ number of distinct years). Income for a record is `amountSold × price × vintage multiplier`, the same calculation as the customer cost quote.
 
